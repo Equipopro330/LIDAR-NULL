@@ -304,8 +304,20 @@ const bp=new THREE.Points(bpG,new THREE.PointsMaterial({size:.07,vertexColors:tr
 const lf=(ax,az,bx,bz)=>{const dx=bx-ax,dz=bz-az,n=Math.hypot(dx,dz)/.2|0;for(let i=1;i<n;i++)if(solid(ax+dx*i/n,az+dz*i/n))return false;return true};
 const sendEv=o=>{if(RT)RT.child('ev').push(o)},jmsg=s=>{$('jm').textContent=s;if(s&&s!=='Conectando…')toast(s)};
 function openDoor(){const o=obs.find(o=>o.t==='c');if(o&&o.on){o.on=0;g[droom]=0;scene.remove(slab)}}
-function fbInit(){return new Promise((ok,no)=>{if(typeof firebase==='undefined'||FB.apiKey.startsWith('TU_'))return no('Configura Firebase: edita el objeto FB al inicio del HTML.');
- try{if(!firebase.apps.length)firebase.initializeApp(FB);db=firebase.database();firebase.auth().authReady().then(u=>{UID=u.uid;ok()}).catch(e=>no('Auth anónima: '+e.message))}catch(e){no(e.message)}})}
+async function fbInit(){
+ if(typeof firebase==='undefined'||!firebase.auth||!firebase.database||FB.apiKey.startsWith('TU_')){
+  throw new Error('Firebase no está configurado correctamente. Revisa el objeto FB y los scripts de Firebase.');
+ }
+ try{
+  if(!firebase.apps.length)firebase.initializeApp(FB);
+  db=firebase.database();
+  const u=await authReady();
+  UID=u.uid;
+  return u;
+ }catch(e){
+  throw new Error('Autenticación de Firebase: '+(e&&e.message?e.message:String(e)));
+ }
+}
 /* --- menú / salas --- */
 function mpMenu(){show('MULTIJUGADOR','Hasta 4 jugadores. Crea una sala y comparte su código de 4 dígitos, o introduce el de un amigo y pulsa UNIRSE. (Recarga la página para volver.)','CREAR SALA',mpCreate);
  $('lb').classList.remove('hide');$('jc').classList.remove('hide');$('pl').innerHTML='';const b=$('ob2');b.classList.remove('hide');b.textContent='UNIRSE';b.onclick=mpJoin}
