@@ -305,7 +305,7 @@ const lf=(ax,az,bx,bz)=>{const dx=bx-ax,dz=bz-az,n=Math.hypot(dx,dz)/.2|0;for(le
 const sendEv=o=>{if(RT)RT.child('ev').push(o)},jmsg=s=>{$('jm').textContent=s;if(s&&s!=='Conectando…')toast(s)};
 function openDoor(){const o=obs.find(o=>o.t==='c');if(o&&o.on){o.on=0;g[droom]=0;scene.remove(slab)}}
 function fbInit(){return new Promise((ok,no)=>{if(typeof firebase==='undefined'||FB.apiKey.startsWith('TU_'))return no('Configura Firebase: edita el objeto FB al inicio del HTML.');
- try{if(!firebase.apps.length)firebase.initializeApp(FB);db=firebase.database();authReady().then(u=>{UID=u.uid;ok()}).catch(e=>no('Auth anónima: '+e.message))}catch(e){no(e.message)}})}
+ try{if(!firebase.apps.length)firebase.initializeApp(FB);db=firebase.database();firebase.auth().authReady().then(u=>{UID=u.uid;ok()}).catch(e=>no('Auth anónima: '+e.message))}catch(e){no(e.message)}})}
 /* --- menú / salas --- */
 function mpMenu(){show('MULTIJUGADOR','Hasta 4 jugadores. Crea una sala y comparte su código de 4 dígitos, o introduce el de un amigo y pulsa UNIRSE. (Recarga la página para volver.)','CREAR SALA',mpCreate);
  $('lb').classList.remove('hide');$('jc').classList.remove('hide');$('pl').innerHTML='';const b=$('ob2');b.classList.remove('hide');b.textContent='UNIRSE';b.onclick=mpJoin}
@@ -402,9 +402,10 @@ function mpTick(dt){const n=performance.now();let j=0;
 addEventListener('mousedown',()=>{if(ac&&ac.state==='suspended')ac.resume()});
 
 /* ===== CONTROLES TÁCTILES / RESPONSIVE ===== */
-let JX=0,JY=0,TP=false,STOPREP=()=>{};
+let JX=0,JY=0,TP=false,STOPREP=()=>{},RESETPOINTERS=()=>{};
 if(TOUCH)document.body.classList.add('touch');
 {const lk=$('lk'),js=$('js'),jk=$('jk');let lkId=null,lx=0,ly=0,jId=null;
+ RESETPOINTERS=()=>{lkId=null;jId=null;JX=JY=0;jk.style.transform='';$('bR').classList.remove('on');document.querySelectorAll('.tb.on').forEach(b=>b.classList.remove('on'))};
  lk.onpointerdown=e=>{lkId=e.pointerId;lx=e.clientX;ly=e.clientY;lk.setPointerCapture(e.pointerId);e.preventDefault()};
  lk.onpointermove=e=>{if(e.pointerId!==lkId||state!=='play')return;yaw-=(e.clientX-lx)*.0045;pitch=Math.max(-1.45,Math.min(1.45,pitch-(e.clientY-ly)*.0045));lx=e.clientX;ly=e.clientY;e.preventDefault()};
  lk.onpointerup=lk.onpointercancel=e=>{if(e.pointerId===lkId)lkId=null};
@@ -694,7 +695,10 @@ function l2Frame(dt){t+=dt;l2t+=dt;if(ac&&!AU2)aud2();const play=state==='play';
   $('sn').textContent='RUIDO · '+(CROUCH?'AGACHADO':keys.ShiftLeft?'CORRIENDO':'CAMINANDO');$('bar').firstChild.style.width=Math.min(100,l2noise/20*100)+'%';$('rg').textContent='ALCANCE DEL SONIDO ≈ '+l2noise.toFixed(0)+' m'}
  pu.uT.value=t;ren.render(scene,cam)}
 function l2Bind(){if(l2bound)return;l2bound=true;$('bC').onpointerdown=e=>{e.preventDefault();CRT=!CRT;$('bC').classList.toggle('on',CRT)}}
-function startLevel2(){if(LV===2)return;LV=2;l2Bind();document.body.classList.add('lv2');
+function startLevel2(){if(LV===2)return;
+ for(const k in keys)keys[k]=0;
+ JX=JY=0;CRT=false;CROUCH=false;vx=vz=0;STOPREP();RESETPOINTERS();
+ LV=2;l2Bind();document.body.classList.add('lv2');
  [...scene.children].forEach(c=>c.visible=false);
  genL2(mulb(((SESS?SESS.seed:Math.random()*4294967296)>>>0)^0x5bd1e995));buildL2Meshes();buildL2Objects();
  scene.fog=new THREE.FogExp2(0x051419,.013);ren.setClearColor(0x051419);cam.far=250;cam.updateProjectionMatrix();scene.add(new THREE.HemisphereLight(0xbfe6ff,0x2a4450,1.0));
